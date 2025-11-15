@@ -1,0 +1,302 @@
+--------------------------------------------
+-- STEAL A PEDRO v0.5 BETA (GUI COMPLETA) - sem Fly
+--------------------------------------------
+
+local KEY_REQUIRED = "STEALaPEDROscript"
+local KEY_URL = "https://pastebin.com/raw/2rfakMfH"
+local VERSION = "v0.5 beta"
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local RS = game:GetService("RunService")
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+local hrp = character:WaitForChild("HumanoidRootPart")
+
+------------------------------------------------------
+-- JANELA DE KEY (ANTES DO GUI)
+------------------------------------------------------
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.ResetOnSpawn = false
+screenGui.Name = "steal_a_pedro_key_gui"
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+local keyFrame = Instance.new("Frame")
+keyFrame.Size = UDim2.new(0, 300, 0, 180)
+keyFrame.Position = UDim2.new(0.5, -150, 0.5, -100)
+keyFrame.BackgroundColor3 = Color3.fromRGB(20, 0, 30)
+keyFrame.BorderSizePixel = 0
+keyFrame.Active = true
+keyFrame.Draggable = true
+keyFrame.Parent = screenGui
+
+Instance.new("UICorner", keyFrame).CornerRadius = UDim.new(0, 12)
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 40)
+title.BackgroundTransparency = 1
+title.Text = "STEAL A PEDRO - " .. VERSION
+title.Font = Enum.Font.GothamBold
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.TextSize = 20
+title.Parent = keyFrame
+
+local box = Instance.new("TextBox")
+box.Size = UDim2.new(1, -20, 0, 35)
+box.Position = UDim2.new(0, 10, 0, 50)
+box.BackgroundColor3 = Color3.fromRGB(35, 0, 55)
+box.BorderSizePixel = 0
+box.Text = ""
+box.PlaceholderText = "Digite a key..."
+box.Font = Enum.Font.GothamBold
+box.TextColor3 = Color3.fromRGB(255,255,255)
+box.TextSize = 18
+box.Parent = keyFrame
+
+local copyBtn = Instance.new("TextButton")
+copyBtn.Size = UDim2.new(1, -20, 0, 35)
+copyBtn.Position = UDim2.new(0, 10, 0, 95)
+copyBtn.BackgroundColor3 = Color3.fromRGB(60, 0, 80)
+copyBtn.Text = "Pegar Key"
+copyBtn.Font = Enum.Font.GothamBold
+copyBtn.TextColor3 = Color3.fromRGB(255,255,255)
+copyBtn.TextSize = 18
+copyBtn.BorderSizePixel = 0
+copyBtn.Parent = keyFrame
+
+local confirmBtn = Instance.new("TextButton")
+confirmBtn.Size = UDim2.new(1, -20, 0, 35)
+confirmBtn.Position = UDim2.new(0, 10, 0, 135)
+confirmBtn.BackgroundColor3 = Color3.fromRGB(90, 0, 120)
+confirmBtn.Text = "Confirmar"
+confirmBtn.Font = Enum.Font.GothamBold
+confirmBtn.TextColor3 = Color3.fromRGB(255,255,255)
+confirmBtn.TextSize = 18
+confirmBtn.BorderSizePixel = 0
+confirmBtn.Parent = keyFrame
+
+copyBtn.MouseButton1Click:Connect(function()
+	pcall(function() setclipboard(KEY_URL) end)
+end)
+
+confirmBtn.MouseButton1Click:Connect(function()
+	if box.Text == KEY_REQUIRED then
+		keyFrame:Destroy()
+		wait(0.25)
+		createMainGUI()
+	else
+		pcall(function() player:Kick("Key incorreta. Pegue a key no botão da interface.") end)
+	end
+end)
+
+box.FocusLost:Connect(function(enterPressed)
+	if enterPressed then
+		confirmBtn:CaptureFocus()
+		confirmBtn.MouseButton1Click:Fire()
+	end
+end)
+
+------------------------------------------------------
+-- GUI PRINCIPAL
+------------------------------------------------------
+
+function createMainGUI()
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "steal_a_pedro_main_gui"
+	gui.ResetOnSpawn = false
+	gui.Parent = player.PlayerGui
+
+	local main = Instance.new("Frame")
+	main.Size = UDim2.new(0, 300, 0, 380)
+	main.Position = UDim2.new(0.5, -150, 0.4, -150)
+	main.BackgroundColor3 = Color3.fromRGB(25, 0, 35)
+	main.BorderSizePixel = 0
+	main.Active = true
+	main.Draggable = true
+	main.Parent = gui
+
+	Instance.new("UICorner", main).CornerRadius = UDim.new(0, 10)
+
+	local close = Instance.new("TextButton")
+	close.Size = UDim2.new(0, 30, 0, 30)
+	close.Position = UDim2.new(1, -35, 0, 5)
+	close.BackgroundColor3 = Color3.fromRGB(60,0,60)
+	close.Text = "X"
+	close.Font = Enum.Font.GothamBold
+	close.TextSize = 18
+	close.TextColor3 = Color3.fromRGB(255,255,255)
+	close.BorderSizePixel = 0
+	close.Parent = main
+
+	close.MouseButton1Click:Connect(function()
+		if gui and gui.Parent then
+			gui:Destroy()
+		end
+	end)
+
+	local minimize = Instance.new("TextButton")
+	minimize.Size = UDim2.new(0, 30, 0, 30)
+	minimize.Position = UDim2.new(1, -70, 0, 5)
+	minimize.BackgroundColor3 = Color3.fromRGB(60,0,60)
+	minimize.Text = "-"
+	minimize.Font = Enum.Font.GothamBold
+	minimize.TextSize = 22
+	minimize.TextColor3 = Color3.fromRGB(255,255,255)
+	minimize.BorderSizePixel = 0
+	minimize.Parent = main
+
+	local isMinimized = false
+	minimize.MouseButton1Click:Connect(function()
+		isMinimized = not isMinimized
+
+		for _, v in pairs(main:GetChildren()) do
+			if v ~= minimize and v ~= close then
+				if v:IsA("GuiObject") then
+					v.Visible = not isMinimized
+				end
+			end
+		end
+
+		if isMinimized then
+			main.Size = UDim2.new(0,300,0,40)
+		else
+			main.Size = UDim2.new(0,300,0,380)
+		end
+	end)
+
+	local title = Instance.new("TextLabel")
+	title.Size = UDim2.new(1, 0, 0, 40)
+	title.BackgroundTransparency = 1
+	title.Text = "STEAL A PEDRO - " .. VERSION
+	title.TextColor3 = Color3.fromRGB(255, 255, 255)
+	title.Font = Enum.Font.GothamBold
+	title.TextSize = 18
+	title.Parent = main
+
+	local scroll = Instance.new("ScrollingFrame")
+	scroll.Size = UDim2.new(1, 0, 1, -40)
+	scroll.Position = UDim2.new(0, 0, 0, 40)
+	scroll.CanvasSize = UDim2.new(0, 0, 0, 900)
+	scroll.ScrollBarThickness = 4
+	scroll.BackgroundTransparency = 1
+	scroll.Parent = main
+
+	local layout = Instance.new("UIListLayout")
+	layout.Padding = UDim.new(0, 8)
+	layout.Parent = scroll
+
+	local function coordText()
+		if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+			local phrp = player.Character.HumanoidRootPart
+			return "X: " .. math.floor(phrp.Position.X) ..
+				   " | Y: " .. math.floor(phrp.Position.Y) ..
+				   " | Z: " .. math.floor(phrp.Position.Z)
+		end
+		return "X: 0 | Y: 0 | Z: 0"
+	end
+
+	local coords = Instance.new("TextLabel")
+	coords.Size = UDim2.new(1, -10, 0, 30)
+	coords.BackgroundTransparency = 1
+	coords.Text = coordText()
+	coords.TextColor3 = Color3.fromRGB(255,255,255)
+	coords.Font = Enum.Font.GothamBold
+	coords.TextSize = 14
+	coords.Parent = scroll
+
+	task.spawn(function()
+		while task.wait(0.1) do
+			if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+				coords.Text = coordText()
+			end
+		end
+	end)
+
+	local slots = {}
+
+	for i = 1, 5 do
+		local slotFrame = Instance.new("Frame")
+		slotFrame.Size = UDim2.new(1, -10, 0, 40)
+		slotFrame.BackgroundColor3 = Color3.fromRGB(35, 0, 45)
+		slotFrame.BorderSizePixel = 0
+		slotFrame.Parent = scroll
+
+		local saveBtn = Instance.new("TextButton")
+		saveBtn.Size = UDim2.new(0.5, -5, 1, 0)
+		saveBtn.BackgroundColor3 = Color3.fromRGB(60, 0, 80)
+		saveBtn.Text = "Salvar Slot " .. i
+		saveBtn.TextColor3 = Color3.fromRGB(255,255,255)
+		saveBtn.Font = Enum.Font.GothamBold
+		saveBtn.TextSize = 14
+		saveBtn.BorderSizePixel = 0
+		saveBtn.Parent = slotFrame
+
+		local tpBtn = Instance.new("TextButton")
+		tpBtn.Size = UDim2.new(0.5, -5, 1, 0)
+		tpBtn.Position = UDim2.new(0.5, 5, 0, 0)
+		tpBtn.BackgroundColor3 = Color3.fromRGB(90, 0, 120)
+		tpBtn.Text = "Teleport " .. i
+		tpBtn.TextColor3 = Color3.fromRGB(255,255,255)
+		tpBtn.Font = Enum.Font.GothamBold
+		tpBtn.TextSize = 14
+		tpBtn.BorderSizePixel = 0
+		tpBtn.Parent = slotFrame
+
+		saveBtn.MouseButton1Click:Connect(function()
+			if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+				slots[i] = player.Character.HumanoidRootPart.Position
+			end
+		end)
+
+		tpBtn.MouseButton1Click:Connect(function()
+			if slots[i] and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+				player.Character.HumanoidRootPart.CFrame = CFrame.new(slots[i] + Vector3.new(0,3,0))
+			end
+		end)
+	end
+
+	local limpar = Instance.new("TextButton")
+	limpar.Size = UDim2.new(1, -10, 0, 40)
+	limpar.BackgroundColor3 = Color3.fromRGB(120,0,120)
+	limpar.Text = "Limpar TODOS os Slots"
+	limpar.TextColor3 = Color3.fromRGB(255,255,255)
+	limpar.Font = Enum.Font.GothamBold
+	limpar.TextSize = 16
+	limpar.BorderSizePixel = 0
+	limpar.Parent = scroll
+
+	limpar.MouseButton1Click:Connect(function()
+		slots = {}
+	end)
+
+	local noclipEnabled = false
+
+	local noclipBtn = Instance.new("TextButton")
+	noclipBtn.Size = UDim2.new(1, -10, 0, 40)
+	noclipBtn.BackgroundColor3 = Color3.fromRGB(60, 0, 60)
+	noclipBtn.Text = "Noclip: OFF"
+	noclipBtn.TextColor3 = Color3.fromRGB(255,255,255)
+	noclipBtn.Font = Enum.Font.GothamBold
+	noclipBtn.TextSize = 16
+	noclipBtn.BorderSizePixel = 0
+	noclipBtn.Parent = scroll
+
+	noclipBtn.MouseButton1Click:Connect(function()
+		noclipEnabled = not noclipEnabled
+		noclipBtn.Text = "Noclip: " .. (noclipEnabled and "ON" or "OFF")
+	end)
+
+	RS.Stepped:Connect(function()
+		if noclipEnabled and player.Character then
+			for _, part in ipairs(player.Character:GetDescendants()) do
+				if part:IsA("BasePart") then
+					part.CanCollide = false
+				end
+			end
+		end
+	end)
+end
+
+-- end of script
